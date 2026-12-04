@@ -160,11 +160,12 @@ public final class Ode4jVehicleSystem {
             float compressionRate = (compression - vehicle.prevCompression()[i]) / dt;
             vehicle.prevCompression()[i] = compression;
 
-            float suspForce = SpringDamperf.suspensionForce(
+            // Preserve the existing force curve k * (travel - compression) - c * compressionRate.
+            float suspForce = SpringDamperf.suspensionForceFromLength(
                 compression,
                 wheel.suspensionTravel(),
-                wheel.springStiffness(),
                 compressionRate,
+                wheel.springStiffness(),
                 wheel.damping()
             );
             Vector3f normal = hr.normal();
