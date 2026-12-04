@@ -1,0 +1,18 @@
+name: Maven verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Install Physics dependencies
+        uses: ./.github/actions/install-dependencies
+      - name: Verify the full reactor
+        run: mvn -B -ntp clean verify

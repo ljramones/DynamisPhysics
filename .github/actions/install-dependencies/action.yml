@@ -1,0 +1,43 @@
+name: Install Physics dependencies
+description: Install the pinned Maven bundles and the library dependencies used by the reactor.
+runs:
+  using: composite
+  steps:
+    - name: Install Vectrix 4.1.0
+      shell: bash
+      run: |
+        cd "$RUNNER_TEMP"
+        archive=vectrix-4.1.0-maven.zip
+        curl -fsSL --retry 3 -o "$archive" "https://github.com/ljramones/vectrix/releases/download/v4.1.0/$archive"
+        echo "ec7321e0e8c98859a84167aec7307f6880d1246f1b096841cee627be6c47abc8  $archive" | shasum -a 256 -c -
+        unzip -qo "$archive"
+        sh vectrix-4.1.0/install.sh
+    - name: Install MeshForge 1.3.0
+      shell: bash
+      run: |
+        cd "$RUNNER_TEMP"
+        archive=meshforge-1.3.0-maven.zip
+        curl -fsSL --retry 3 -o "$archive" "https://github.com/ljramones/MeshForge/releases/download/v1.3.0/$archive"
+        echo "74b535df7f3503427d4c56349f0954869d05a3dafc634c706d812e9ab15d1f06  $archive" | shasum -a 256 -c -
+        unzip -qo "$archive"
+        sh meshforge-1.3.0/install.sh
+    - name: Check out Animis core
+      uses: actions/checkout@v4
+      with:
+        repository: ljramones/animis
+        ref: 03a58af83063a855361db204641c9113a710ef56
+        path: .ci/animis
+        persist-credentials: false
+    - name: Install Animis core
+      shell: bash
+      run: mvn -B -ntp -f .ci/animis/pom.xml -pl animis -am -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -Dgpg.skip=true install
+    - name: Check out Collision detection
+      uses: actions/checkout@v4
+      with:
+        repository: ljramones/DynamisCollision
+        ref: 12d37a2c4666fb2c4f0f36b5a3c091625dabd320
+        path: .ci/DynamisCollision
+        persist-credentials: false
+    - name: Install Collision detection
+      shell: bash
+      run: mvn -B -ntp -f .ci/DynamisCollision/pom.xml -pl collision_detection -am -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -Dgpg.skip=true install
