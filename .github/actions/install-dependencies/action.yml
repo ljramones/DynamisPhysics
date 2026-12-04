@@ -39,3 +39,21 @@ runs:
         echo "30ec8fa77d30ae0abf53fe519328ff6b2db92cab90d3a3dd471dbd5668724c64  $archive" | shasum -a 256 -c -
         unzip -qo "$archive"
         sh dynamisgpu-1.16.0/install.sh
+    - name: Install dynamis-collision-1.1.2
+      shell: bash
+      run: |
+        cd "$(mktemp -d "$RUNNER_TEMP/bundle.XXXXXXXX")"
+        archive=dynamis-collision-1.1.2-maven.zip
+        curl -fsSL --retry 3 -o "$archive" "https://github.com/ljramones/DynamisCollision/releases/download/v1.1.2/$archive"
+        echo "e8a8ccf5c5d3d397e3485a160e6b05f46231d4c8553ebe658257a664980e7b4a  $archive" | shasum -a 256 -c -
+        unzip -q "$archive"
+        sh dynamis-collision-1.1.2/install.sh "-Dmaven.repo.local=$MAVEN_REPOSITORY"
+    - name: Install animis-1.0.1
+      shell: bash
+      run: |
+        cd "$(mktemp -d "$RUNNER_TEMP/bundle.XXXXXXXX")"
+        archive=animis-1.0.1-maven.zip
+        curl -fsSL --retry 3 -o "$archive" "https://github.com/ljramones/animis/releases/download/v1.0.1/$archive"
+        echo "f591315bb94a20d4a2a6acd9685b596f5ccb6935efa91c01f723f464ae9d8bea  $archive" | shasum -a 256 -c -
+        unzip -q "$archive"
+        sh animis-1.0.1/install.sh "-Dmaven.repo.local=$MAVEN_REPOSITORY"
